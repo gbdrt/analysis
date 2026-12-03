@@ -16,5 +16,8 @@ showcase/uniform_bigO.v
 lang_syntax_util.v
 lang_syntax_toy.v
 lang_syntax.v
+letrec_semantics.v
+letrec_confluence.v
 lang_syntax_examples.v
 lang_syntax_table_game.v
+letrec_game.v

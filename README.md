@@ -1,3 +1,27 @@
+# Mutual recursion on values in a first-order probabilistic language
+
+This branch is the Rocq formalization of the paper *Mutual Recursion on
+Values in a First-Order Probabilistic Language* (G. Baudart, L. Mandel,
+C. Tasson) which extends [math-comp/analysis PR #912](https://github.com/math-comp/analysis/pull/912)
+with mutually recursive equations `let rec x1 = e1 and ... and xn = en in e`.
+Details can be found in the paper.
+
+- `theories/prob_lang.v`: precomposition of a kernel by a measurable
+  function (`kprecomp`);
+- `analysis_stdlib/lang_syntax.v`: the constructor `exp_letrec`, partial
+  environments, equations (`eqn`), readiness, the fixpoint, the semantics of
+  blocks (`letrec_sem`) and its evaluation rule (`execP_letrec`);
+- `analysis_stdlib/letrec_semantics.v` (new): the theorems of the paper,
+  Theorem 1 (`execP_letrec_sum`) and Corollary 2 (`execP_letrec_uniform`);
+- `analysis_stdlib/letrec_confluence.v` (new): independence of the order in
+  which ready equations are evaluated;
+- `analysis_stdlib/letrec_game.v` (new): the game example of the paper
+  (`execP_game`, `game_posterior`).
+
+To build (tested with Rocq 9.1.1 and MathComp 2.6.0), install the
+dependencies of the library (see [INSTALL.md](INSTALL.md)), then run
+`make -j4` at the root.
+
 # Analysis library compatible with Mathematical Components
 
 [![Nix CI][nix-action-shield]][nix-action-link]

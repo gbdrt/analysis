@@ -1,5 +1,5 @@
 (* mathcomp analysis (c) 2025 Inria and AIST. License: CeCILL-C.              *)
-From Stdlib Require Import String.
+From Stdlib Require Import String PeanoNat.
 From HB Require Import structures.
 From mathcomp Require Import boot order ssralg ssrnum ssrint interval.
 From mathcomp Require Import interval_inference ring_tactic.
@@ -58,6 +58,127 @@ From mathcomp Require Import prob_lang lang_syntax_util.
 (*                        measurable                                          *)
 (*             execP e == a s-finite kernel corresponding to the evaluation   *)
 (*                        of the probabilistic expression e                   *)
+(* ```                                                                        *)
+(*                                                                            *)
+(* ## Recursive blocks (mutual recursion)                                     *)
+(*                                                                            *)
+(* The semantics of a block `let rec x1 := e1 and ... and xn := en in e` is   *)
+(* letrec_sem (eval_letrec, execP_letrec). Its states (pstate) are kernels    *)
+(* mctx g ~> mctx (lifted r): for each ambient environment, a measure on      *)
+(* partial environments of the block, where each variable is undefined or has *)
+(* a value. It follows the rules of the paper (Figure 1): an equation x = e   *)
+(* fires in a partial environment where x is undefined and the free variables *)
+(* of e are defined; a conditional equation x = if c then e1 else e2, with c  *)
+(* a variable, fires as x = e1 or x = e2 once c is defined, by the value of   *)
+(* c. Its properties, in particular schedule independence                     *)
+(* (execP_letrec_sched), are proved in letrec_semantics.v.                    *)
+(*                                                                            *)
+(* ```                                                                        *)
+(*   exp_letrec es e == let rec x1 := e1 and ... and xn := en in e, with      *)
+(*                      r := [:: (x1, t1); ...; (xn, tn)] (ti is inferred     *)
+(*                      or annotated as xi : ti := ei), the bodies            *)
+(*                      es i : exp P (r ++ g) (nth Unit (map snd r) i), and   *)
+(*                      the continuation e : exp P (r ++ g) t                 *)
+(*           eqs_nil == the empty block of equations                          *)
+(* eqs_cons x t es e == the equation x : t := e followed by the block es      *)
+(*   eqtree r g == equation trees, the surface syntax of the paper, over the  *)
+(*                 block context r and the ambient context g:                 *)
+(*                 eq_def x e (the leaf x := e, x a variable of r), eq_and    *)
+(*                 E1 E2, and eq_if c H E1 E2 (if c then E1 else E2, c a      *)
+(*                 variable, H : Bool = lookup Unit (r ++ g) c)               *)
+(*   [eqs E] == the equation tree E in the syntax of the paper, e.g.          *)
+(*              [eqs "c" := e and if "c" then ("x" := e1) else ("x" := e2)]   *)
+(*    eq_wf E == E is well-formed: both branches of a conditional define the  *)
+(*               same positions, and every position of r is defined exactly   *)
+(*               once on each path                                            *)
+(*  desugar E == the per-variable bodies of exp_letrec: the body of n is the  *)
+(*               tree of ifs leading to the definitions of n (eq_body), a     *)
+(*               placeholder if there is none (not so if E is well-formed,    *)
+(*               eq_wf_body); exp_letrec (desugar E) e is the block           *)
+(*               [let rec {E} in e]                                           *)
+(* ```                                                                        *)
+(*                                                                            *)
+(* ```                                                                        *)
+(*      guard_var e == Some c if the condition e is the variable c, None      *)
+(*                     otherwise                                              *)
+(*      free_vars e == the free variables of e                                *)
+(*     body_guard e == Some c if the equation body e is a conditional         *)
+(*                     if c then e1 else e2 with c a variable, None if e is   *)
+(*                     plain                                                  *)
+(* body_branch e b == the branch e1 (b = true) or e2 (b = false) of such a    *)
+(*                     conditional, e itself if e is plain                    *)
+(* ```                                                                        *)
+(*                                                                            *)
+(* ```                                                                        *)
+(*        lifted r == the context r with each type t replaced by Pair Bool t  *)
+(*                    An environment of lifted r is a partial environment of  *)
+(*                    the block r: each variable has a flag (is it defined)   *)
+(*                    and a value, a placeholder if the flag is false.        *)
+(*    pstate R g r == the states of the fixpoint of a block: s-finite         *)
+(*                    kernels from mctx g to mctx (lifted r)                  *)
+(*    ptrans R g r == the transitions of the fixpoint: s-finite kernels       *)
+(*                    from mctx (lifted r) * mctx g (a partial environment    *)
+(*                    and an ambient environment) to mctx (lifted r)          *)
+(* fillv r g rho s == the environment of r ++ g made of rho : mctx r and      *)
+(*                    s : mctx g                                              *)
+(*         isdef v == the flag of v : mtyp t if t is Pair Bool _, false       *)
+(*                    otherwise                                               *)
+(*   dflag r i rho == the flag of the variable at position i (is it           *)
+(*                    defined) in rho : mctx (lifted r)                       *)
+(*      vals r rho == the values of rho : mctx (lifted r), the flags dropped  *)
+(*  updl r i v rho == rho with position i defined, with the value v           *)
+(*                    (rho itself if size r <= i)                             *)
+(*           env p == fillv (vals p.1) p.2, the environment of r ++ g read    *)
+(*                    from p : mctx (lifted r) * mctx g, a partial            *)
+(*                    environment of r and an ambient environment of g        *)
+(*        tobool v == v : mtyp t as a boolean (false if t is not Bool)        *)
+(*      bval g c s == the value of the boolean variable c in s : mctx g       *)
+(*                    (false if c is not a boolean variable)                  *)
+(* defined r c rho == c is not in r or its flag is set in                     *)
+(*                    rho : mctx (lifted r)                                   *)
+(* ```                                                                        *)
+(*                                                                            *)
+(* The equations of a block over r in the context g are a family eqs of       *)
+(* semantic equations, eqs i : eqn R (r ++ g) (nth Unit (map snd r) i).       *)
+(* ```                                                                        *)
+(*            eqn R g t == semantic equations x = e, e of type t in context   *)
+(*                         g: the guard eqn_guard (None for a plain           *)
+(*                         equation) and, for each value b of the guard, the  *)
+(*                         kernel eqn_ker b and the free variables eqn_fv b   *)
+(*                         of the branch b                                    *)
+(*          eqn_of e ks == the equation x = e, with the kernels ks of the     *)
+(*                         branches of e                                      *)
+(*           exec_eqn e == eqn_of e with the kernels execP of the branches    *)
+(*         gval eqs i p == the value at p of the guard of the equation i      *)
+(*                         (true if there is none)                            *)
+(*   fv_defined eqs i p == the variables read by the equation i are defined   *)
+(*                         at p: fv e for x = e; c, then fv e1 if c is true,  *)
+(*                         fv e2 if c is false, for x = if c then e1 else e2  *)
+(*        ready eqs i p == x_i is undefined at p and fv_defined eqs i p       *)
+(*         gsel eqs i x == the value in x : mctx (r ++ g) of the guard of the *)
+(*                         equation i (true if there is none)                 *)
+(*            sel eqs i == the kernel of the branch of the equation i         *)
+(*                         selected by gsel eqs i                             *)
+(*         branch eqs i == sel eqs i at env p: the kernel mapping p to        *)
+(*                         sel eqs i (env p)                                  *)
+(*            run eqs i == the transition that, at p, runs branch eqs i and   *)
+(*                         writes the result at position i of p.1             *)
+(*           step eqs i == run eqs i at the pairs p where ready eqs i p       *)
+(*                         holds, the identity elsewhere                      *)
+(*          round eqs k == the steps of the equations 0, ..., size r - 1, in  *)
+(*                         order, after the state k, each step seeing the     *)
+(*                         effect of the earlier steps of the round           *)
+(*           bottom g r == the constant state returning point : mctx          *)
+(*                         (lifted r), the empty partial environment          *)
+(*             cready p == every variable of the block is defined in p.1      *)
+(* ```                                                                        *)
+(*                                                                            *)
+(* ```                                                                        *)
+(* letrec_sem eqs ke == the semantics of a block with equations eqs and       *)
+(*                      continuation ke: size r rounds from bottom, then ke   *)
+(*                      in env p at the pairs p where cready p holds          *)
+(*                      (call-by-value: every variable is defined), the zero  *)
+(*                      measure elsewhere, e.g., on a genuine cycle           *)
 (* ```                                                                        *)
 (*                                                                            *)
 (******************************************************************************)
@@ -542,7 +663,10 @@ Inductive exp : flag -> ctx -> typ -> Type :=
 | exp_return g t : exp D g t -> exp P g t
 | exp_if z g t : exp D g Bool -> exp z g t -> exp z g t -> exp z g t
 | exp_weak z g h t x : exp z (g ++ h) t ->
-  x.1 \notin dom (g ++ h) -> exp z (g ++ x :: h) t.
+  x.1 \notin dom (g ++ h) -> exp z (g ++ x :: h) t
+| exp_letrec g (r : ctx) t
+    (es : forall n, exp P (r ++ g) (nth Unit (map snd r) n))
+    (e : exp P (r ++ g) t) : exp P g t.
 Arguments exp_var {g} _ {t}.
 
 Definition exp_var' (str : string) (t : typ) (g : find str t) :=
@@ -579,7 +703,120 @@ Arguments exp_score {R g} &.
 Arguments exp_return {R g} & {_}.
 Arguments exp_if {R z g t} &.
 Arguments exp_weak {R} z g h {t} x.
+Arguments exp_letrec {R g r t} & es e.
 Arguments exp_var' {R} str {t} g &.
+
+(* a block of equations is a function from positions to bodies *)
+Definition eqs_nil {R : realType} {g} n :
+  @exp R P g (nth Unit (map snd ([::] : ctx)) n) :=
+  (* nth recurses on n: matching on n makes the type reduce to Unit *)
+  match n with 0 | _.+1 => exp_return exp_unit end.
+
+Definition eqs_cons {R : realType} {g r : ctx} x t
+    (rest : forall n, @exp R P g (nth Unit (map snd r) n)) (e : exp P g t) n :
+  exp P g (nth Unit (map snd ((x, t) :: r)) n) :=
+  if n is m.+1 then rest m else e.
+Arguments eqs_cons {R g r} x t & rest e.
+
+(* surface syntax of the paper for the equations of a block: equation trees,
+   whose leaves are the bodies of the equations of exp_letrec *)
+Section eqtrees.
+Context {R : realType}.
+
+Fixpoint default_D (t : typ) g : @exp R D g t :=
+  match t with
+  | Unit => exp_unit
+  | Bool => exp_bool false
+  | Nat => exp_nat 0
+  | Real => exp_real 0%R
+  | Pair t1 t2 => exp_pair (default_D t1 g) (default_D t2 g)
+  | Prob t => exp_normalize (exp_return (default_D t g))
+  end.
+
+Inductive eqtree (r g : ctx) : Type :=
+| eq_def (x : string) : @exp R P (r ++ g) (lookup Unit r x) -> eqtree r g
+| eq_and : eqtree r g -> eqtree r g -> eqtree r g
+| eq_if (c : string) : Bool = lookup Unit (r ++ g) c ->
+    eqtree r g -> eqtree r g -> eqtree r g.
+Arguments eq_def {r g} x.
+Arguments eq_and {r g}.
+Arguments eq_if {r g} c.
+
+(* the positions (in r) defined on every path, if defined at most once on each
+   path and by both branches of a conditional *)
+Fixpoint eq_defs r g (E : eqtree r g) : option (seq nat) :=
+  match E with
+  | eq_def x _ => Some [:: index x (dom r)]
+  | eq_and E1 E2 =>
+      match eq_defs E1, eq_defs E2 with
+      | Some d1, Some d2 =>
+          if all (fun n => n \notin d2) d1 then Some (d1 ++ d2) else None
+      | _, _ => None
+      end
+  | eq_if _ _ E1 E2 =>
+      match eq_defs E1, eq_defs E2 with
+      | Some d1, Some d2 => if perm_eq d1 d2 then Some d1 else None
+      | _, _ => None
+      end
+  end.
+
+(* well-formed: every variable of r is defined exactly once on each path *)
+Definition eq_wf r g (E : eqtree r g) : bool :=
+  if eq_defs E is Some d then perm_eq d (iota 0 (size r)) else false.
+
+(* the body of position n: the tree of ifs leading to its definitions *)
+Fixpoint eq_body r g (E : eqtree r g) n :
+    option (exp P (r ++ g) (nth Unit (map snd r) n)) :=
+  match E with
+  | eq_def x e =>
+      match Nat.eq_dec (index x (dom r)) n with
+      | left h => Some (eq_rect (index x (dom r))
+          (fun k => exp P (r ++ g) (nth Unit (map snd r) k)) e n h)
+      | right _ => None
+      end
+  | eq_and E1 E2 => if eq_body E1 n is Some e then Some e else eq_body E2 n
+  | eq_if c H E1 E2 =>
+      match eq_body E1 n, eq_body E2 n with
+      | Some e1, Some e2 => Some (exp_if (exp_var c H) e1 e2)
+      | _, _ => None
+      end
+  end.
+
+(* the per-variable bodies of exp_letrec; positions without a definition (none
+   when E is well-formed, see eq_wf_body) get a placeholder body *)
+Definition desugar r g (E : eqtree r g) n :
+    exp P (r ++ g) (nth Unit (map snd r) n) :=
+  if eq_body E n is Some e then e
+  else exp_return (default_D (nth Unit (map snd r) n) (r ++ g)).
+
+Lemma eq_defs_body r g (E : eqtree r g) d : eq_defs E = Some d ->
+  forall n, (n \in d) = isSome (eq_body E n).
+Proof.
+elim: E d => [x e|E1 ih1 E2 ih2|c H E1 ih1 E2 ih2] d /=.
+- case=> <- n; rewrite inE; case: (Nat.eq_dec _ n) => [h|h] /=.
+    by apply/eqP; rewrite h.
+  by apply/negbTE/eqP => nm; apply: h; rewrite nm.
+- case d1E: (eq_defs E1) => [d1|] //; case d2E: (eq_defs E2) => [d2|] //.
+  case: ifP => // _ [<-] n.
+  by rewrite mem_cat (ih1 _ d1E) (ih2 _ d2E); case: (eq_body E1 n).
+- case d1E: (eq_defs E1) => [d1|] //; case d2E: (eq_defs E2) => [d2|] //.
+  case: ifP => // /perm_mem d12 [<-] n.
+  have e12 := d12 n; rewrite (ih1 _ d1E) (ih2 _ d2E) in e12.
+  by rewrite (ih1 _ d1E); case: (eq_body E1 n) e12; case: (eq_body E2 n).
+Qed.
+
+(* in a well-formed tree, every position of r has a definition *)
+Lemma eq_wf_body r g (E : eqtree r g) n : eq_wf E -> (n < size r)%N ->
+  isSome (eq_body E n).
+Proof.
+rewrite /eq_wf; case dE: (eq_defs E) => [d|] // /perm_mem dr nr.
+by rewrite -(eq_defs_body dE) dr mem_iota.
+Qed.
+
+End eqtrees.
+Arguments eq_def {R r g} x &.
+Arguments eq_and {R r g} &.
+Arguments eq_if {R r g} c &.
 
 Declare Custom Entry expr.
 Notation "[ e ]" := e (e custom expr at level 5) : lang_scope.
@@ -656,9 +893,53 @@ Notation "'if' e1 'then' e2 'else' e3" := (exp_if e1 e2 e3)
   (in custom expr at level 7) : lang_scope.
 Notation "( e )" := e
   (in custom expr at level 1) : lang_scope.
+(* equations x : t := e with an annotated type, or x := e with an inferred
+   one; the inferred forms come last so that they are used for printing *)
+Declare Custom Entry letrec_eqs.
+Notation "'let' 'rec' es 'in' f" := (exp_letrec es f)
+  (in custom expr at level 6,
+   es custom letrec_eqs at level 0,
+   f custom expr at level 6,
+   left associativity) : lang_scope.
+Notation "x ':' t ':=' e" := (eqs_cons x t eqs_nil e)
+  (in custom letrec_eqs at level 0, x constr at level 0, t constr at level 0,
+   e custom expr at level 200) : lang_scope.
+Notation "x ':' t ':=' e 'and' es" := (eqs_cons x t es e)
+  (in custom letrec_eqs at level 0, x constr at level 0, t constr at level 0,
+   e custom expr at level 200, es custom letrec_eqs at level 0) : lang_scope.
+Notation "x ':=' e" := (eqs_cons x _ eqs_nil e)
+  (in custom letrec_eqs at level 0, x constr at level 0,
+   e custom expr at level 200) : lang_scope.
+Notation "x ':=' e 'and' es" := (eqs_cons x _ es e)
+  (in custom letrec_eqs at level 0, x constr at level 0,
+   e custom expr at level 200, es custom letrec_eqs at level 0) : lang_scope.
+
+(* a block given by an equation tree E : eqtree r g, written [let rec {E} in e];
+   the block context r cannot be inferred from E (a variable may be defined in
+   several branches), it is given by the type of E *)
+Notation "{ E }" := (desugar E)
+  (in custom letrec_eqs at level 0, E constr) : lang_scope.
+
+(* equation trees in the syntax of the paper *)
+Declare Custom Entry eqtree.
+Notation "[eqs E ]" := E
+  (E custom eqtree at level 100, format "[eqs  E ]") : lang_scope.
+Notation "x ':=' e" := (eq_def x e)
+  (in custom eqtree at level 0, x constr at level 0,
+   e custom expr at level 200) : lang_scope.
+Notation "E1 'and' E2" := (eq_and E1 E2)
+  (in custom eqtree at level 100, right associativity) : lang_scope.
+Notation "'if' c 'then' E1 'else' E2" := (eq_if c erefl E1 E2)
+  (in custom eqtree at level 0, c constr at level 0,
+   E1 custom eqtree at level 0, E2 custom eqtree at level 0) : lang_scope.
+Notation "( E )" := E (in custom eqtree at level 0, E at level 100)
+  : lang_scope.
 
 Section free_vars.
 Context {R : realType}.
+
+Definition guard_var g (e : @exp R D g Bool) : option string :=
+  if e is exp_var _ c _ _ then Some c else None.
 
 Fixpoint free_vars k g t (e : @exp R k g t) : seq string :=
   match e with
@@ -682,12 +963,29 @@ Fixpoint free_vars k g t (e : @exp R k g t) : seq string :=
   | exp_poisson _ _ e       => free_vars e
   | exp_normal _ e _ _      => free_vars e
   | exp_normalize _ _ e     => free_vars e
-  | exp_letin _ _ _ x e1 e2 => free_vars e1 ++ rem x (free_vars e2)
-  | exp_sample _ _ _        => [::]
+  | exp_letin _ _ _ x e1 e2 => free_vars e1 ++ [seq v <- free_vars e2 | v != x]
+  | exp_sample _ _ e        => free_vars e
   | exp_score _ e           => free_vars e
   | exp_return _ _ e        => free_vars e
   | exp_if _ _ _ e1 e2 e3   => free_vars e1 ++ free_vars e2 ++ free_vars e3
-  | exp_weak _ _ _ _ x e _  => rem x.1 (free_vars e)
+  | exp_weak _ _ _ _ x e _  => [seq v <- free_vars e | v != x.1]
+  | exp_letrec _ r _ es e   =>
+      [seq v <- flatten [seq free_vars (es i) | i <- iota 0 (size r)]
+                ++ free_vars e | v \notin dom r]
+  end.
+
+(* an equation body e is a conditional equation if it is
+   if c then e2 else e3 with c a variable: its guard is c and its branches
+   are e2 (b = true) and e3 (b = false); otherwise it is a plain equation,
+   without a guard, both of whose branches are e itself *)
+Definition body_guard k g t (e : @exp R k g t) : option string :=
+  if e is exp_if _ _ _ e1 _ _ then guard_var e1 else None.
+
+Definition body_branch k g t (e : @exp R k g t) (b : bool) : exp k g t :=
+  match e with
+  | exp_if _ _ _ e1 e2 e3 =>
+      if guard_var e1 is Some _ then if b then e2 else e3 else exp_if e1 e2 e3
+  | e => e
   end.
 
 End free_vars.
@@ -855,6 +1153,266 @@ exact: normal_prob_continuous.
 Qed.
 
 End normal_kernel.
+
+(* partial environments of recursive blocks *)
+Definition lifted (r : ctx) : ctx := [seq (p.1, Pair Bool p.2) | p <- r].
+
+(* states of the fixpoint of a block: for each ambient environment, a measure
+   over partial environments *)
+Definition pstate R g r := R.-sfker @mctx R g ~> @mctx R (lifted r).
+
+(* transitions of the fixpoint: from a partial environment and an ambient
+   environment to the next partial environment *)
+Definition ptrans R g r :=
+  R.-sfker (@mctx R (lifted r) * @mctx R g) ~> @mctx R (lifted r).
+
+Section lifted_env.
+Context {R : realType}.
+Implicit Types (r g : ctx) (c : string).
+Local Notation pt r g := (@mctx R (lifted r) * @mctx R g)%type.
+
+Fixpoint fillv r g : @mctx R r -> @mctx R g -> @mctx R (r ++ g) :=
+  if r is _ :: r' then fun rho sigma => (rho.1, fillv rho.2 sigma)
+  else fun=> id.
+
+Lemma measurable_fillv r g :
+  measurable_fun setT (fun p : @mctx R r * @mctx R g => fillv p.1 p.2).
+Proof.
+elim: r => [|a r ih] /=; first exact: measurable_snd.
+apply: measurable_fun_pair.
+  exact: (measurableT_comp measurable_fst measurable_fst).
+exact: (measurableT_comp ih (measurable_fun_pair
+  (measurableT_comp measurable_snd measurable_fst) measurable_snd)).
+Qed.
+
+Definition isdef (t : typ) : @mtyp R t -> bool :=
+  if t is Pair Bool _ then fst else fun=> false.
+
+Let measurable_isdef d (X : measurableType d) t (f : X -> @mtyp R t) :
+  measurable_fun setT f -> measurable_fun setT (fun x => isdef (f x)).
+Proof.
+case: t f => [| | | |[]|] *;
+  by [exact: measurable_cst | exact: (measurableT_comp measurable_fst)].
+Qed.
+
+Definition dflag r i (rho : @mctx R (lifted r)) : bool :=
+  isdef (acc_typ (map snd (lifted r)) i rho).
+
+Lemma measurable_dflag r i : measurable_fun setT (@dflag r i).
+Proof. exact: (measurable_isdef (measurable_acc_typ _ _)). Qed.
+
+Lemma dflag_point r i : @dflag r i point = false.
+Proof. by elim: r i => [|a r ih] [|i] //=; exact: ih. Qed.
+
+Fixpoint vals r : @mctx R (lifted r) -> @mctx R r :=
+  if r is _ :: r' then fun rho => (rho.1.2, vals rho.2) else fun=> point.
+
+Lemma measurable_vals r : measurable_fun setT (@vals r).
+Proof.
+elim: r => [|a r ih] /=; first exact: measurable_cst.
+exact: (measurable_fun_pair (measurableT_comp measurable_snd measurable_fst)
+  (measurableT_comp ih measurable_snd)).
+Qed.
+
+Fixpoint updl r i : @mtyp R (nth Unit (map snd r) i) ->
+    @mctx R (lifted r) -> @mctx R (lifted r) :=
+  if r is _ :: r' then
+    if i is j.+1 then fun v rho => (rho.1, @updl r' j v rho.2)
+    else fun v rho => ((true, v), rho.2)
+  else fun=> id.
+
+Lemma measurable_updl r i : measurable_fun setT
+  (fun p : @mtyp R (nth Unit (map snd r) i) * @mctx R (lifted r) =>
+   updl p.1 p.2).
+Proof.
+elim: r i => [i|a r ih [|i]] /=; first exact: measurable_snd.
+  exact: (measurable_fun_pair (measurable_fun_pair (measurable_cst true)
+    measurable_fst) (measurableT_comp measurable_snd measurable_snd)).
+apply: (measurable_fun_pair (measurableT_comp measurable_fst measurable_snd)).
+exact: (measurableT_comp (ih i) (measurable_fun_pair measurable_fst
+  (measurableT_comp measurable_snd measurable_snd))).
+Qed.
+
+Lemma measurable_updl' r i d (Y : measurableType d) : measurable_fun setT
+  (fun q : @mtyp R (nth Unit (map snd r) i) * (@mctx R (lifted r) * Y) =>
+   updl q.1 q.2.1).
+Proof.
+exact: (measurableT_comp (@measurable_updl r i) (measurable_fun_pair
+  measurable_fst (measurableT_comp measurable_fst measurable_snd))).
+Qed.
+
+Definition env r g (p : pt r g) : @mctx R (r ++ g) :=
+  fillv (vals p.1) p.2.
+
+Lemma measurable_env r g : measurable_fun setT (@env r g).
+Proof.
+exact: (measurableT_comp (@measurable_fillv r g) (measurable_fun_pair
+  (measurableT_comp (@measurable_vals r) measurable_fst) measurable_snd)).
+Qed.
+
+Definition tobool (t : typ) : @mtyp R t -> bool :=
+  if t is Bool then id else fun=> false.
+
+Let measurable_tobool d (X : measurableType d) t (f : X -> @mtyp R t) :
+  measurable_fun setT f -> measurable_fun setT (fun x => tobool (f x)).
+Proof. by case: t f => //= f _; exact: measurable_cst. Qed.
+
+Definition bval g c (s : @mctx R g) : bool :=
+  tobool (acc_typ (map snd g) (index c (dom g)) s).
+
+Lemma measurable_bval g c : measurable_fun setT (@bval g c).
+Proof. exact: (measurable_tobool (measurable_acc_typ _ _)). Qed.
+
+Definition defined r c (rho : @mctx R (lifted r)) : bool :=
+  (c \notin dom r) || dflag (index c (dom r)) rho.
+
+Lemma measurable_defined r c : measurable_fun setT (@defined r c).
+Proof.
+rewrite /defined; case: (c \notin dom r); first exact: measurable_cst.
+exact: measurable_dflag.
+Qed.
+
+End lifted_env.
+Arguments fillv {R} r g.
+Arguments measurable_fillv {R} r g.
+Arguments dflag {R} r i.
+Arguments measurable_dflag {R} r i.
+Arguments vals {R} r.
+Arguments measurable_vals {R} r.
+Arguments updl {R} r i.
+Arguments measurable_updl {R} r i.
+Arguments measurable_updl' {R} r i {d Y}.
+Arguments env {R r g}.
+Arguments measurable_env {R} r g.
+Arguments bval {R} g c.
+Arguments measurable_bval {R} g c.
+Arguments defined {R} r c.
+Arguments measurable_defined {R} r c.
+
+(* the semantic equations of a block: an equation x = e in the context g,
+   with e of type t, has the guard of e and, for each value b of the guard,
+   the kernel and the free variables of the branch b of e *)
+Record eqn (R : realType) (g : ctx) (t : typ) := Eqn {
+  eqn_guard : option string ;
+  eqn_ker : bool -> pval R g t ;
+  eqn_fv : bool -> seq string }.
+Arguments Eqn {R g t}.
+
+(* the equation x = e, with the kernels ks of the branches of e *)
+Definition eqn_of {R : realType} g t (e : @exp R P g t)
+    (ks : bool -> pval R g t) : eqn R g t :=
+  Eqn (body_guard e) ks (fun b => free_vars (body_branch e b)).
+
+Section letrec_semantics.
+Context {R : realType}.
+Variables (g r : ctx) (t : typ).
+Variables (eqs : forall i, eqn R (r ++ g) (nth Unit (map snd r) i))
+          (ke : pval R (r ++ g) t).
+Local Notation pt := (@mctx R (lifted r) * @mctx R g)%type.
+
+Lemma measurable_all_dflag L :
+  measurable_fun setT (fun p : pt => all (dflag r ^~ p.1) L).
+Proof.
+elim: L => [|j L ih]; first exact: measurable_cst.
+exact: (measurable_and
+  (measurableT_comp (measurable_dflag r j) measurable_fst) ih).
+Qed.
+
+Let measurable_all_defined L :
+  measurable_fun setT (fun p : pt => all (defined r ^~ p.1) L).
+Proof.
+elim: L => [|c L ih]; first exact: measurable_cst.
+exact: (measurable_and
+  (measurableT_comp (measurable_defined r c) measurable_fst) ih).
+Qed.
+
+(* the value of the guard of equation i at p (true if there is none) *)
+Definition gval i (p : pt) : bool :=
+  if eqn_guard (eqs i) is Some c then bval (r ++ g) c (env p) else true.
+
+Lemma measurable_gval i : measurable_fun setT (gval i).
+Proof.
+rewrite /gval; case: (eqn_guard _) => [c|]; last exact: measurable_cst.
+exact: measurableT_comp (measurable_bval _ c) (measurable_env r g).
+Qed.
+
+(* the variables read by equation i are defined at p: fv e for x = e, c and
+   fv e1 (c true) or fv e2 (c false) for x = if c then e1 else e2 *)
+Definition fv_defined i (p : pt) : bool :=
+  if eqn_guard (eqs i) is Some c then
+    defined r c p.1 &&
+    all (defined r ^~ p.1) (eqn_fv (eqs i) (bval (r ++ g) c (env p)))
+  else all (defined r ^~ p.1) (eqn_fv (eqs i) true).
+
+Lemma measurable_fv_defined i : measurable_fun setT (fv_defined i).
+Proof.
+rewrite /fv_defined; case: (eqn_guard _) => [c|]; last first.
+  exact: measurable_all_defined.
+apply: measurable_and.
+  exact: measurableT_comp (measurable_defined r c) measurable_fst.
+apply: (eq_measurable_fun (fun p => if bval (r ++ g) c (env p)
+  then all (defined r ^~ p.1) (eqn_fv (eqs i) true)
+  else all (defined r ^~ p.1) (eqn_fv (eqs i) false))).
+  by move=> p _; case: bval.
+exact: measurable_fun_ifT
+  (measurableT_comp (measurable_bval _ c) (measurable_env r g))
+  (measurable_all_defined _) (measurable_all_defined _).
+Qed.
+
+Definition ready i (p : pt) : bool := ~~ dflag r i p.1 && fv_defined i p.
+
+Lemma measurable_ready i : measurable_fun setT (ready i).
+Proof.
+exact: (measurable_and (measurable_neg
+  (measurableT_comp (measurable_dflag r i) measurable_fst))
+  (measurable_fv_defined i)).
+Qed.
+
+(* the value of the guard of equation i in a full environment x (true if there
+   is none); sel i runs the branch it selects, branch i runs sel i in env p *)
+Definition gsel i (x : @mctx R (r ++ g)) : bool :=
+  if eqn_guard (eqs i) is Some c then bval (r ++ g) c x else true.
+
+Lemma measurable_gsel i : measurable_fun setT (gsel i).
+Proof.
+rewrite /gsel; case: (eqn_guard _) => [c|]; last exact: measurable_cst.
+exact: measurable_bval.
+Qed.
+
+Definition sel i : pval R (r ++ g) (nth Unit (map snd r) i) :=
+  ite (measurable_gsel i) (eqn_ker (eqs i) true) (eqn_ker (eqs i) false).
+
+Definition branch i := kprecomp (measurable_env r g) (sel i).
+
+Definition run i : ptrans R g r :=
+  letin' (branch i) (ret (measurable_updl' r i)).
+
+Definition step i : ptrans R g r :=
+  ite (measurable_ready i) (run i) (ret measurable_fst).
+
+Definition round (k : pstate R g r) :=
+  foldl (fun k i => letin' k (step i)) k (iota 0 (size r)).
+
+Definition bottom : pstate R g r :=
+  ret (measurable_cst point).
+
+Definition cready (p : pt) : bool := all (dflag r ^~ p.1) (iota 0 (size r)).
+
+Lemma measurable_cready : measurable_fun setT cready.
+Proof. exact: measurable_all_dflag. Qed.
+
+(* the iteration is stationary after size r rounds: a round defines a
+   variable in each partial environment where an equation is ready; the
+   continuation runs where every variable is defined (call-by-value) *)
+Definition letrec_sem : pval R g t :=
+  letin' (iter (size r) round bottom)
+    (ite measurable_cready (kprecomp (measurable_env r g) ke) fail').
+
+End letrec_semantics.
+Arguments measurable_all_dflag {R g r}.
+Arguments cready {R g r}.
+Arguments measurable_cready {R g r}.
+
 Section eval.
 Context {R : realType}.
 Implicit Type (g : ctx) (str : string).
@@ -972,6 +1530,12 @@ with evalP : forall g t, exp P g t -> pval R g t -> Prop :=
     (H : x.1 \notin dom (g ++ h)) f :
   e -P> f ->
   exp_weak _ g h x e H -P> kweak g h x f
+
+| eval_letrec g r t (es : forall n, exp P (r ++ g) (nth Unit (map snd r) n))
+    (e : exp P (r ++ g) t)
+    (ks : forall n, bool -> pval R (r ++ g) (nth Unit (map snd r) n)) ke :
+  (forall n b, body_branch (es n) b -P> ks n b) -> e -P> ke ->
+  exp_letrec es e -P> letrec_sem (fun n => eqn_of (es n) (ks n)) ke
 
 where "e -P> v" := (@evalP _ _ e v).
 
@@ -1150,6 +1714,14 @@ all: (rewrite {g t e u v mu mv hu}).
   inj_ex H13; rewrite -H13.
   inj_ex H11; subst e1.
   by rewrite (ih _ H4).
+- move=> g r t es e ks ke _ IHs _ IHe v.
+  inversion 1; subst g0 t0.
+  inj_ex H6; subst v.
+  inj_ex H1; subst es1.
+  inj_ex H5; subst e1.
+  rewrite (IHe _ H7); congr letrec_sem.
+  apply: functional_extensionality_dep => n; congr eqn_of.
+  by apply: funext => b; exact: IHs.
 Qed.
 
 Lemma evalP_uniq g t (e : exp P g t) (u v : pval R g t) :
@@ -1315,6 +1887,24 @@ all: rewrite {g t e u v eu}.
   inj_ex H13; rewrite -H13.
   inj_ex H11; subst e1.
   by rewrite (ih _ H4).
+- move=> g r t es e ks ke _ IHs _ IHe v.
+  inversion 1; subst g0 t0.
+  inj_ex H6; subst v.
+  inj_ex H1; subst es1.
+  inj_ex H5; subst e1.
+  rewrite (IHe _ H7); congr letrec_sem.
+  apply: functional_extensionality_dep => n; congr eqn_of.
+  by apply: funext => b; exact: IHs.
+Qed.
+
+(* the branches of an equation body that evaluates also evaluate *)
+Let evalP_body_branch g t (e : @exp R P g t) k b :
+  e -P> k -> exists k', body_branch e b -P> k'.
+Proof.
+move=> ek; case: ek (ek) => {g t e k} /=; try by move=> *; eexists; eassumption.
+move=> g t e f mf e1 k1 e2 k2 _ e1k1 e2k2 ek.
+case: (guard_var e) => [_|]; last by exists (ite mf k1 k2).
+by case: b; eexists; eassumption.
 Qed.
 
 Lemma eval_total z g t (e : @exp R z g t) :
@@ -1377,6 +1967,8 @@ all: rewrite {z g t}.
 - case=> [g h t x e [f [mf ef]] xgh|g h st x e [k ek] xgh].
   + by exists (weak _ _ _ f), (measurable_weak _ _ _ _ mf); exact/evalD_weak.
   + by exists (kweak _ _ _ k); exact: evalP_weak.
+- move=> g r t es IHs e [ke eke]; eexists; apply: eval_letrec eke => n b.
+  exact: (svalP (cid (evalP_body_branch b (svalP (cid (IHs n)))))).
 Qed.
 
 Lemma evalD_total g t (e : @exp R D g t) : exists f mf, e -D> f ; mf.
@@ -1418,6 +2010,9 @@ Qed.
 
 Definition execP g t (e : exp P g t) : pval R g t :=
   projT1 (cid (evalP_total e)).
+
+Definition exec_eqn g t (e : exp P g t) : eqn R g t :=
+  eqn_of e (fun b => execP (body_branch e b)).
 
 Lemma execD_evalD g t e x mx:
   @execD g t e = existT _ x mx <-> e -D> x ; mx.
@@ -1586,6 +2181,22 @@ Lemma execD_poisson g n (e : exp D g Real) :
                                (projT2 (execD e))).
 Proof. exact/execD_evalD/eval_poisson/evalD_execD. Qed.
 
+Lemma execD_if g t e (e1 e2 : exp D g t) :
+  let f := projT1 (execD e) in let mf := projT2 (execD e) in
+  let f1 := projT1 (execD e1) in let mf1 := projT2 (execD e1) in
+  let f2 := projT1 (execD e2) in let mf2 := projT2 (execD e2) in
+  execD [if e then e1 else e2] =
+  existT _ (fun x => if f x then f1 x else f2 x)
+    (measurable_fun_ifT mf mf1 mf2).
+Proof. by apply/execD_evalD/evalD_if; exact: evalD_execD. Qed.
+
+Lemma execD_weak g h x t (e : exp D (g ++ h) t)
+    (xl : x.1 \notin dom (g ++ h)) :
+  let f := projT1 (execD e) in let mf := projT2 (execD e) in
+  execD (exp_weak D g h _ e xl) =
+  existT _ (weak g h x f) (measurable_weak g h x f mf).
+Proof. exact/execD_evalD/evalD_weak/evalD_execD. Qed.
+
 Lemma execP_if g st e1 e2 e3 :
   @execP g st [if e1 then e2 else e3] =
   ite (projT2 (execD e1)) (execP e2) (execP e3).
@@ -1615,8 +2226,15 @@ Lemma execP_weak g h x t (e : exp P (g ++ h) t)
   execP (exp_weak P g h _ e xl) = kweak _ _ _ (execP e).
 Proof. exact/execP_evalP/evalP_weak/evalP_execP. Qed.
 
+Lemma execP_letrec g r t
+    (es : forall n, exp P (r ++ g) (nth Unit (map snd r) n))
+    (e : exp P (r ++ g) t) :
+  execP (exp_letrec es e) = letrec_sem (fun n => exec_eqn (es n)) (execP e).
+Proof. by apply/execP_evalP/eval_letrec => [n b|]; exact: evalP_execP. Qed.
+
 End execution_functions.
 Arguments execD_var_erefl {R g} str.
+Arguments execD_weak {R} g h x {t} e.
 Arguments execP_weak {R} g h x {t} e.
 Arguments exp_var'E {R} str.
 

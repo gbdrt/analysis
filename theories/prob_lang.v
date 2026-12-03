@@ -76,6 +76,9 @@ From mathcomp Require Import ereal topology normedtype sequences esum measure
 (*            mkswap k == given a kernel k : (Y * X) ~> Z,                    *)
 (*                        returns a kernel of type (X * Y) ~> Z               *)
 (*              letin' := mkcomp \o mkswap                                    *)
+(*       kprecomp mf k == the precomposition k \o f : X ~> Z of the kernel    *)
+(*                        k : Y ~> Z with the function f : X -> Y             *)
+(*                        mf is a proof that f is measurable.                 *)
 (* ```                                                                        *)
 (******************************************************************************)
 
@@ -2001,6 +2004,54 @@ Lemma letin'_letin (l : R.-sfker X ~> Y) (k : R.-sfker Y * X ~> Z) :
 Proof. by rewrite /letin'; unlock. Qed.
 
 End letin'.
+
+Section kprecomp.
+Context d d' d3 (X : measurableType d) (Y : measurableType d')
+  (Z : measurableType d3) (R : realType) (f : X -> Y).
+
+(* mf is not used by the body: it makes the measurability proof part of the
+   term, so that the instances below find it *)
+Definition kprecomp (mf : measurable_fun setT f)
+    (k : Y -> {measure set Z -> \bar R}) : X -> {measure set Z -> \bar R} :=
+  k \o f.
+
+Hypothesis mf : measurable_fun setT f.
+
+Lemma kprecompE k x U : kprecomp mf k x U = k (f x) U.
+Proof. by []. Qed.
+
+Section kernel_kprecomp.
+Variable k : R.-ker Y ~> Z.
+
+Let mk U : measurable U -> measurable_fun setT (kprecomp mf k ^~ U).
+Proof. move=> mU; exact: measurableT_comp (measurable_kernel k _ mU) mf. Qed.
+
+HB.instance Definition _ := isKernel.Build _ _ _ _ _ (kprecomp mf k) mk.
+End kernel_kprecomp.
+
+Section sfkernel_kprecomp.
+Variable k : R.-sfker Y ~> Z.
+
+Let sf : exists2 s : (R.-ker X ~> Z)^nat, forall n, measure_fam_uub (s n) &
+  forall x U, measurable U -> kprecomp mf k x U = kseries s x U.
+Proof.
+have [s hs] := sfinite_kernel k; exists (fun n => kprecomp mf (s n)).
+  by move=> n; have [M hM] := measure_uub (s n); exists M => x; exact: hM.
+by move=> x; exact: hs.
+Qed.
+
+HB.instance Definition _ :=
+  isSFiniteKernel_subdef.Build _ _ _ _ _ (kprecomp mf k) sf.
+End sfkernel_kprecomp.
+
+End kprecomp.
+
+(* stated outside the section, as ret needs a pointed codomain *)
+Lemma kprecomp_ret d1 d2 d3 (X : measurableType d1) (Y : measurableType d2)
+    (Z : pmeasurableType d3) (R : realType) (f : X -> Y)
+    (mf : measurable_fun setT f) (g : Y -> Z) (mg : measurable_fun setT g) :
+  kprecomp mf (ret mg) = ret (measurableT_comp mg mf) :> (R.-sfker X ~> Z).
+Proof. exact/eq_sfkernel. Qed.
 
 Section letin'C.
 Context d d1 d' (X : pmeasurableType d) (Y : pmeasurableType d1)
