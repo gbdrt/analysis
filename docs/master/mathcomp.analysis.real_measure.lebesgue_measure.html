@@ -5,7 +5,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>Module mathcomp.analysis.real_measure.lebesgue_measure</title>
-<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.04-09:57">
+<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.05-01:01">
 <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/markdown-it-deflist/dist/markdown-it-deflist.min.js"></script>
@@ -1242,7 +1242,7 @@ Qed.</div></details>
 Qed.</div></details>
 <br>
 <span class="vernacular">End lebesgue_regularity.</span></div><br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="vitali_cover" class="id"><span name="vitali_cover" class="id anchor tooltip">vitali_cover<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>locked_Lnorm :
+<span class="vernacular">Definition</span><span class="id"> </span><span id="vitali_cover" class="id"><span name="vitali_cover" class="id anchor tooltip">vitali_cover<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>Lnorm_unlock_subterm :
 unlockable
   (fun (d : measure_display) (T : measurableType d) 
      (R : realType) (mu : {measure set T -&gt; \bar R}%R) 
@@ -1255,10 +1255,10 @@ unlockable
        if (0%R &lt; mu [set: T]%classic)%E then ess_inf mu (abse \o f) else 0%R
    end)
 
-locked_Lnorm is not universe polymorphic
-locked_Lnorm is transparent
-Expands to: Constant mathcomp.analysis.hoelder.locked_Lnorm
-Declared in library mathcomp.analysis.hoelder, line 73, characters 10-22
+Lnorm_unlock_subterm is not universe polymorphic
+Lnorm_unlock_subterm is transparent
+Expands to: Constant mathcomp.analysis.hoelder.Lnorm_unlock_subterm
+Declared in library mathcomp.analysis.hoelder, line 65, characters 0-389
 </p><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1111" target="_blank">Source code</a></span></span></span><span class="id"> {</span><span id="R:235" class="id"><span name="R:235" class="id anchor tooltip">R<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1111" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.algebra.numeric_hierarchy.numfield.html#Num.NumField.Exports.numFieldType">numFieldType</a></span><span class="id">}</span>&nbsp;(<span id="E:236" class="id"><span name="E:236" class="id anchor tooltip">E<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1111" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.classical_sets.html#set">set</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.real_measure.lebesgue_measure.html#R:235">R</a></span>)<span class="id"> </span><span id="I:237" class="id"><span name="I:237" class="id anchor tooltip">I<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1111" target="_blank">Source code</a></span></span></span><br>
 &nbsp;&nbsp;&nbsp;&nbsp;(<span id="B:238" class="id"><span name="B:238" class="id anchor tooltip">B<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1112" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.real_measure.lebesgue_measure.html#I:237">I</a></span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Notations.html#::type_scope:x_'-&gt;'_x"> -&gt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.classical_sets.html#set">set</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.real_measure.lebesgue_measure.html#R:235">R</a></span>)&nbsp;(<span id="D:239" class="id"><span name="D:239" class="id anchor tooltip">D<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1112" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.classical_sets.html#set">set</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.real_measure.lebesgue_measure.html#I:237">I</a></span>)<span class="id"> :=</span><br>
 &nbsp;&nbsp;(<span class="gallina-kwd">forall</span><span class="id"> </span><span id="i:240" class="id"><span name="i:240" class="id anchor tooltip">i<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/real_measure/lebesgue_measure.v#L1113" target="_blank">Source code</a></span></span></span><span class="id">,</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.normedtype_theory.vitali_lemma.html#is_ball">is_ball</a></span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.real_measure.lebesgue_measure.html#B:238">B</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.real_measure.lebesgue_measure.html#i:240">i</a></span>))<span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Logic.html#ba2b0e492d2b4675a0acf3ea92aabadd"> /\</a></span><br>
