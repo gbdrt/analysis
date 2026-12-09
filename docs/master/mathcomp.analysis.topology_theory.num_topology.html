@@ -5,7 +5,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>Module mathcomp.analysis.topology_theory.num_topology</title>
-<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.08-06:30">
+<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.09-03:45">
 <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/markdown-it-deflist/dist/markdown-it-deflist.min.js"></script>
@@ -299,9 +299,35 @@ Qed.</div></details>
 <span class="vernacular">Section at_left_right.</span><br>
 <span class="vernacular">Context</span><span class="id"> {</span><span id="at_left_right.R" class="id"><span name="at_left_right.R" class="id anchor tooltip">R<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L226" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.algebra.numeric_hierarchy.numfield.html#Num.NumField.Exports.numFieldType">numFieldType</a></span><span class="id">}</span>.<br>
 <br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="at_left" class="id"><span name="at_left" class="id anchor tooltip">at_left<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><hr>Used by
+<span class="vernacular">Definition</span><span class="id"> </span><span id="at_left" class="id"><span name="at_left" class="id anchor tooltip">at_left<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>product_topology_def :
+forall [I : Type] [d : I -&gt; filter_display],
+(forall i : I, topologicalType (d i)) -&gt; Type
+
+product_topology_def is not universe polymorphic
+Arguments product_topology_def [I]%_type_scope [d]%_function_scope
+  T%_function_scope
+product_topology_def is transparent
+Expands to: Constant
+            mathcomp.analysis.topology_theory.function_spaces.product_topology_def
+Declared in
+library mathcomp.analysis.topology_theory.function_spaces, line 170, characters 11-31
+</p><hr>Used by
 <ul><li>mathcomp.analysis.derive.derivative_lemmas</li><li>mathcomp.analysis.normedtype_theory.pseudometric_normed_Zmodule</li></ul><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L228" target="_blank">Source code</a></span></span></span>&nbsp;(<span id="x:61" class="id"><span name="x:61" class="id anchor tooltip">x<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L228" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#at_left_right.R">R</a></span>)<span class="id"> :=</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.filter.html#within">within</a></span>&nbsp;(<span class="gallina-kwd">fun</span><span class="id"> </span><span id="u:62" class="id"><span name="u:62" class="id anchor tooltip">u<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L228" target="_blank">Source code</a></span></span></span><span class="id"> =&gt;</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#u:62">u</a></span><span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.order.orderedzmod.html#Num.Syntax.::ring_scope:x_'&lt;'_x"> &lt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#x:61">x</a></span>)&nbsp;(<span class="id link"><a href="mathcomp.classical.filter.html#nbhs">nbhs</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#x:61">x</a></span>).<br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="at_right" class="id"><span name="at_right" class="id anchor tooltip">at_right<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><hr>Used by
+<span class="vernacular">Definition</span><span class="id"> </span><span id="at_right" class="id"><span name="at_right" class="id anchor tooltip">at_right<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>separate_points_from_closed :
+forall {d : filter_display} {T : topologicalType d} 
+  {I : choiceType} {d' : I -&gt; filter_display}
+  {U_ : forall i : I, topologicalType (d' i)},
+(forall i : I, T -&gt; U_ i) -&gt; Prop
+
+separate_points_from_closed is not universe polymorphic
+Arguments separate_points_from_closed {d}%_fdisp_scope 
+  {T I} {d' U_}%_function_scope f_%_function_scope
+separate_points_from_closed is transparent
+Expands to: Constant
+            mathcomp.analysis.topology_theory.function_spaces.separate_points_from_closed
+Declared in
+library mathcomp.analysis.topology_theory.function_spaces, line 376, characters 11-38
+</p><hr>Used by
 <ul><li>mathcomp.analysis.derive.derivative_lemmas</li><li>mathcomp.analysis.real_measure.lebesgue_stieltjes_measure</li><li>mathcomp.analysis.normedtype_theory.pseudometric_normed_Zmodule</li></ul><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L229" target="_blank">Source code</a></span></span></span>&nbsp;(<span id="x:63" class="id"><span name="x:63" class="id anchor tooltip">x<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L229" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#at_left_right.R">R</a></span>)<span class="id"> :=</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.filter.html#within">within</a></span>&nbsp;(<span class="gallina-kwd">fun</span><span class="id"> </span><span id="u:64" class="id"><span name="u:64" class="id anchor tooltip">u<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L229" target="_blank">Source code</a></span></span></span><span class="id"> =&gt;</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#x:63">x</a></span><span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.order.orderedzmod.html#Num.Syntax.::ring_scope:x_'&lt;'_x"> &lt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#u:64">u</a></span>)&nbsp;(<span class="id link"><a href="mathcomp.classical.filter.html#nbhs">nbhs</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#x:63">x</a></span>).<br>
 <span class="vernacular">Local</span><span class="vernacular"> Notation</span>&nbsp;<span id="1b3db48b0cbae15ed360572ab99a89f1" class="id"><span name="1b3db48b0cbae15ed360572ab99a89f1" class="quoted id anchor tooltip">&quot;x ^'-&quot;<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L230" target="_blank">Source code</a></span></span></span><span class="id"> :=</span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#at_left">at_left</a></span><span class="id"> x</span>)<span class="id"> :</span><span class="id"> classical_set_scope</span>.<br>
 <span class="vernacular">Local</span><span class="vernacular"> Notation</span>&nbsp;<span id="747e41d73885ecaa9accce261f47e270" class="id"><span name="747e41d73885ecaa9accce261f47e270" class="quoted id anchor tooltip">&quot;x ^'+&quot;<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/num_topology.v#L231" target="_blank">Source code</a></span></span></span><span class="id"> :=</span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.topology_theory.num_topology.html#at_right">at_right</a></span><span class="id"> x</span>)<span class="id"> :</span><span class="id"> classical_set_scope</span>.<br>
