@@ -5,7 +5,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>Module mathcomp.analysis.normedtype_theory.tvs</title>
-<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.09-03:45">
+<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.10-07:50">
 <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/markdown-it-deflist/dist/markdown-it-deflist.min.js"></script>
@@ -2073,7 +2073,17 @@ Qed.</div></details>
 <span class="id">exact:</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.filter.html#continuous_comp">continuous_comp</a></span><span class="id"> contid</span><span class="id"> cq</span>.<br>
 Qed.</div></details>
 <br>
-<span class="id">#[local]</span><span class="vernacular"> Definition</span><span class="id"> </span><span id="cst0" class="id"><span name="cst0" class="id anchor tooltip">cst0<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/normedtype_theory/tvs.v#L1781" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.normedtype_theory.tvs.html#generating_seminorm.E">E</a></span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Notations.html#::type_scope:x_'-&gt;'_x"> -&gt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.normedtype_theory.tvs.html#generating_seminorm.R">R</a></span><span class="id"> :=</span><span class="gallina-kwd"> fun</span><span class="id"> </span><span id="x:603" class="id"><span name="x:603" class="id anchor tooltip">x<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/normedtype_theory/tvs.v#L1781" target="_blank">Source code</a></span></span></span><span class="id"> =&gt;</span><span class="id"> 0</span>.<br>
+<span class="id">#[local]</span><span class="vernacular"> Definition</span><span class="id"> </span><span id="cst0" class="id"><span name="cst0" class="id anchor tooltip">cst0<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>sigma_subadditive :
+forall {T : Type} {R : numFieldType}, (set T -&gt; \bar R) -&gt; Prop
+
+sigma_subadditive is not universe polymorphic
+Arguments sigma_subadditive {T}%_type_scope {R} mu%_function_scope
+sigma_subadditive is transparent
+Expands to: Constant
+            mathcomp.analysis.measure_theory.measure_extension.sigma_subadditive
+Declared in
+library mathcomp.analysis.measure_theory.measure_extension, line 93, characters 11-28
+</p><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/normedtype_theory/tvs.v#L1781" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.normedtype_theory.tvs.html#generating_seminorm.E">E</a></span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Notations.html#::type_scope:x_'-&gt;'_x"> -&gt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.normedtype_theory.tvs.html#generating_seminorm.R">R</a></span><span class="id"> :=</span><span class="gallina-kwd"> fun</span><span class="id"> </span><span id="x:603" class="id"><span name="x:603" class="id anchor tooltip">x<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/normedtype_theory/tvs.v#L1781" target="_blank">Source code</a></span></span></span><span class="id"> =&gt;</span><span class="id"> 0</span>.<br>
 <span class="id">#[local]</span><span class="vernacular"> Lemma</span><span class="id"> </span><span id="cst00" class="id"><span name="cst00" class="id anchor tooltip">cst00<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/normedtype_theory/tvs.v#L1782" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.normedtype_theory.tvs.html#cst0">cst0</a></span><span class="id"> 0</span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"> =</a></span><span class="id"> </span><span class="id">0</span><br>
 <details>
 <summary class="toggleproof">Proof.</summary>
