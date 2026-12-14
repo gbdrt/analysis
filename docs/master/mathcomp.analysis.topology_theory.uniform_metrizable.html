@@ -5,7 +5,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>Module mathcomp.analysis.topology_theory.uniform_metrizable</title>
-<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.13-07:55">
+<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.14-07:59">
 <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/markdown-it-deflist/dist/markdown-it-deflist.min.js"></script>
@@ -455,17 +455,17 @@ Qed.</div></details>
 <br>
 <span class="vernacular">Notation</span><span class="id"> </span><span id="countable_uniform" class="id"><span name="countable_uniform" class="id anchor tooltip">countable_uniform<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L345" target="_blank">Source code</a></span></span></span><span class="id"> :=</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#type">countable_uniform</a></span>.<span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#type">type</a></span>.<br>
 <br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="sup_pseudometric" class="id"><span name="sup_pseudometric" class="id anchor tooltip">sup_pseudometric<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>nbhs_ball_ :
-forall {R : numDomainType} {T T' : Type},
-(T -&gt; R -&gt; set T') -&gt; T -&gt; set_system T'
+<span class="vernacular">Definition</span><span class="id"> </span><span id="sup_pseudometric" class="id"><span name="sup_pseudometric" class="id anchor tooltip">sup_pseudometric<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>nbhs_ball :
+forall [d : filter_display] {R : numDomainType} {M : pseudoMetricType d R},
+M -&gt; set_system M
 
-nbhs_ball_ is not universe polymorphic
-Arguments nbhs_ball_ {R} {T T'}%_type_scope ball%_function_scope x _
-nbhs_ball_ is transparent
+nbhs_ball is not universe polymorphic
+Arguments nbhs_ball [d]%_fdisp_scope {R M} x _
+nbhs_ball is transparent
 Expands to: Constant
-            mathcomp.analysis.topology_theory.pseudometric_structure.nbhs_ball_
+            mathcomp.analysis.topology_theory.pseudometric_structure.nbhs_ball
 Declared in
-library mathcomp.analysis.topology_theory.pseudometric_structure, line 167, characters 11-21
+library mathcomp.analysis.topology_theory.pseudometric_structure, line 170, characters 11-20
 </p><hr>Used by
 <ul><li>mathcomp.analysis.topology_theory.function_spaces</li></ul><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L347" target="_blank">Source code</a></span></span></span>&nbsp;(<span id="Ii:101" class="id"><span name="Ii:101" class="id anchor tooltip">Ii<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L347" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="gallina-kwd"> Type</span>)&nbsp;(<span id="d:102" class="id"><span name="d:102" class="id anchor tooltip">d<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L347" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#Ii:101">Ii</a></span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Notations.html#::type_scope:x_'-&gt;'_x"> -&gt;</a></span><span class="id"> </span>_)&nbsp;(<span id="R:103" class="id"><span name="R:103" class="id anchor tooltip">R<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L347" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.algebra.archimedean.html#Num.ArchiRealField.Exports.archiRealFieldType">archiRealFieldType</a></span>)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(<span id="T:104" class="id"><span name="T:104" class="id anchor tooltip">T<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L348" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="gallina-kwd"> Type</span>)&nbsp;(<span id="Tc:106" class="id"><span name="Tc:106" class="id anchor tooltip">Tc<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L348" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="gallina-kwd"> forall</span><span class="id"> </span><span id="i:105" class="id"><span name="i:105" class="id anchor tooltip">i<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L348" target="_blank">Source code</a></span></span></span><span class="id">,</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.pseudometric_structure.html#PseudoMetric">PseudoMetric</a></span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#d:102">d</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#i:105">i</a></span>)<span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#R:103">R</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#T:104">T</a></span>)<br>
@@ -502,17 +502,24 @@ library mathcomp.analysis.topology_theory.pseudometric_structure, line 167, char
 <span class="vernacular">Section entourage_gauge.</span><br>
 <span class="vernacular">Context</span><span class="id"> {</span><span id="gauge.gauge.entourage_gauge.d" class="id"><span name="gauge.gauge.entourage_gauge.d" class="id anchor tooltip">d<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L377" target="_blank">Source code</a></span></span></span><span class="id">}</span><span class="id"> {</span><span id="gauge.gauge.entourage_gauge.T" class="id"><span name="gauge.gauge.entourage_gauge.T" class="id anchor tooltip">T<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L377" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_structure.html#Uniform.Exports.uniformType">uniformType</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#d:121">d</a></span><span class="id">}</span>&nbsp;(<span id="gauge.gauge.entourage_gauge.E" class="id"><span name="gauge.gauge.entourage_gauge.E" class="id anchor tooltip">E<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L377" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.classical_sets.html#set">set</a></span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#T:122">T</a></span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Datatypes.html#11c698c8685bb8ab1cf725545c085ac4"> *</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#T:122">T</a></span>))&nbsp;(<span id="gauge.gauge.entourage_gauge.entE" class="id"><span name="gauge.gauge.entourage_gauge.entE" class="id anchor tooltip">entE<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L377" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_structure.html#entourage">entourage</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#E:123">E</a></span>).<br>
 <br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="gauge.gauge" class="id"><span name="gauge.gauge" class="id anchor tooltip">gauge<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>nbhs_ball :
-forall [d : filter_display] {R : numDomainType} {M : pseudoMetricType d R},
-M -&gt; set_system M
+<span class="vernacular">Definition</span><span class="id"> </span><span id="gauge.gauge" class="id"><span name="gauge.gauge" class="id anchor tooltip">gauge<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>NbhsBall.nbhs_simpl :
+(forall (T : Type) (F : set_system T), nbhs F = F) *
+(forall (T : Type) (F : filter_on T), nbhs F = nbhs F) *
+(forall (d : filter_display) (M : uniformType d) (x : M),
+ filter_from entourage ((xsection (T2:=M))^~ x) = nbhs x) *
+(forall (d : filter_display) (M : uniformType d), nbhs_ entourage = nbhs) *
+(forall (d : filter_display) (R : numDomainType) (M : pseudoMetricType d R)
+   (x : M),
+ filter_from [set x0 | (0 &lt; x0)%R] (ball x) = nbhs x) *
+(forall (d : filter_display) (R : numDomainType) (M : pseudoMetricType d R),
+ nbhs_ball (d:=d) = nbhs)
 
-nbhs_ball is not universe polymorphic
-Arguments nbhs_ball [d]%_fdisp_scope {R M} x _
-nbhs_ball is transparent
+NbhsBall.nbhs_simpl is not universe polymorphic
+NbhsBall.nbhs_simpl is transparent
 Expands to: Constant
-            mathcomp.analysis.topology_theory.pseudometric_structure.nbhs_ball
+            mathcomp.analysis.topology_theory.pseudometric_structure.NbhsBall.nbhs_simpl
 Declared in
-library mathcomp.analysis.topology_theory.pseudometric_structure, line 170, characters 11-20
+library mathcomp.analysis.topology_theory.pseudometric_structure, line 188, characters 11-21
 </p><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L379" target="_blank">Source code</a></span></span></span><span class="id"> :=</span><br>
 &nbsp;&nbsp;<span class="id link"><a href="mathcomp.classical.filter.html#filter_from">filter_from</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.classical_sets.html#36b9f1631384d2c3b944cb9d5855cd98">[set:</a></span><span class="id"> </span><span class="id link"><a href="https://rocq-prover.org/corelib/Corelib.Init.Datatypes.html#nat">nat</a></span><span class="id link"><a href="mathcomp.classical.classical_sets.html#36b9f1631384d2c3b944cb9d5855cd98">]</a></span>&nbsp;(<span class="gallina-kwd">fun</span><span class="id"> </span><span id="n:125" class="id"><span name="n:125" class="id anchor tooltip">n<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L380" target="_blank">Source code</a></span></span></span><span class="id"> =&gt;</span><span class="id"> </span><span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.boot.ssrnat.html#iter">iter</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#n:125">n</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge.split_sym">split_sym</a></span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge.entourage_gauge.E">E</a></span><span class="id link"><a href="mathcomp.classical.classical_sets.html#c7636f45aa1745dbf533da3d408cece1"> `&amp;`</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge.entourage_gauge.E">E</a></span><span class="id link"><a href="mathcomp.classical.classical_sets.html#526392bd33090c726b8e04e001f3937a">^-1</a></span>)).<br>
 <br>
@@ -589,24 +596,19 @@ Qed.</div></details>
 <span class="id">by</span><span class="id"> move=&gt;</span><span class="id"> D</span><span class="id"> [n</span><span class="id"> _</span><span class="id"> ?];</span><span class="id"> exists</span>&nbsp;(<span class="id link"><a href="https://math-comp.github.io/htmldoc_2_6_0/mathcomp.boot.ssrnat.html#iter">iter</a></span><span class="id"> n</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge.split_sym">split_sym</a></span>&nbsp;(<span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge.entourage_gauge.E">E</a></span><span class="id link"><a href="mathcomp.classical.classical_sets.html#c7636f45aa1745dbf533da3d408cece1"> `&amp;`</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge.entourage_gauge.E">E</a></span><span class="id link"><a href="mathcomp.classical.classical_sets.html#526392bd33090c726b8e04e001f3937a">^-1</a></span>)).<br>
 Qed.</div></details>
 <br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="gauge.type" class="id"><span name="gauge.type" class="id anchor tooltip">type<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>NbhsBall.nbhs_simpl :
-(forall (T : Type) (F : set_system T), nbhs F = F) *
-(forall (T : Type) (F : filter_on T), nbhs F = nbhs F) *
-(forall (d : filter_display) (M : uniformType d) (x : M),
- filter_from entourage ((xsection (T2:=M))^~ x) = nbhs x) *
-(forall (d : filter_display) (M : uniformType d), nbhs_ entourage = nbhs) *
-(forall (d : filter_display) (R : numDomainType) (M : pseudoMetricType d R)
-   (x : M),
- filter_from [set x0 | (0 &lt; x0)%R] (ball x) = nbhs x) *
-(forall (d : filter_display) (R : numDomainType) (M : pseudoMetricType d R),
- nbhs_ball (d:=d) = nbhs)
+<span class="vernacular">Definition</span><span class="id"> </span><span id="gauge.type" class="id"><span name="gauge.type" class="id anchor tooltip">type<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>ball_ :
+forall {R : numDomainType} {V : GRing.Zmodule.Exports.zmodType},
+(V -&gt; R) -&gt; V -&gt; R -&gt; set V
 
-NbhsBall.nbhs_simpl is not universe polymorphic
-NbhsBall.nbhs_simpl is transparent
+ball_ is not universe polymorphic
+Arguments ball_ {R V} norm x e%_ring_scope y /
+  (where some original arguments have been renamed)
+The reduction tactics unfold ball_ when applied to 6 arguments
+ball_ is transparent
 Expands to: Constant
-            mathcomp.analysis.topology_theory.pseudometric_structure.NbhsBall.nbhs_simpl
+            mathcomp.analysis.topology_theory.pseudometric_structure.ball_
 Declared in
-library mathcomp.analysis.topology_theory.pseudometric_structure, line 188, characters 11-21
+library mathcomp.analysis.topology_theory.pseudometric_structure, line 386, characters 11-16
 </p><hr>Used by
 <ul><li>mathcomp.analysis.normedtype_theory.urysohn</li></ul><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/uniform_metrizable.v#L439" target="_blank">Source code</a></span></span></span><span class="id"> :=</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#countable_uniform.type">countable_uniform</a></span>.<span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#countable_uniform.type">type</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_metrizable.html#gauge.gauge_countable_uniformity">gauge_countable_uniformity</a></span>.<br>
 <span class="vernacular">End entourage_gauge.</span></div><br>
