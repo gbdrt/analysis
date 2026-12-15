@@ -5,7 +5,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>Module mathcomp.analysis.topology_theory.function_spaces</title>
-<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.14-07:59">
+<meta name="description" content="Documentation of Coq module Mathcomp Analysis 437426c 2026.12.15-14:01">
 <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/markdown-it-deflist/dist/markdown-it-deflist.min.js"></script>
@@ -1590,19 +1590,6 @@ Expands to: Constant
             mathcomp.analysis.topology_theory.topology_structure.interior
 Declared in
 library mathcomp.analysis.topology_theory.topology_structure, line 197, characters 11-19
-locally_of :
-forall {d : filter_display} {T : topologicalType d} 
-  [A : set T] [P : set_system T -&gt; Prop],
-phantom Prop (P (globally A)) -&gt; Prop
-
-locally_of is not universe polymorphic
-Arguments locally_of {d}%_fdisp_scope {T} [A]%_classical_set_scope
-  [P]%_function_scope _
-locally_of is transparent
-Expands to: Constant
-            mathcomp.analysis.topology_theory.topology_structure.locally_of
-Declared in
-library mathcomp.analysis.topology_theory.topology_structure, line 460, characters 11-21
 </p><hr><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/function_spaces.v#L1352" target="_blank">Source code</a></span></span></span><span class="id"> :=</span><span class="id"> @</span><span class="id link"><a href="mathcomp.classical.filter.html#small_set_sub">small_set_sub</a></span><span class="id"> _</span>&nbsp;(<span class="id">@</span><span class="id link"><a href="mathcomp.analysis.topology_theory.uniform_structure.html#entourage">entourage</a></span><span class="id"> _</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#ArzelaAscoli.Y">Y</a></span>).<br>
 <br>
 <span class="vernacular">Lemma</span><span class="id"> </span><span id="pointwise_compact_cvg" class="id"><span name="pointwise_compact_cvg" class="id anchor tooltip">pointwise_compact_cvg<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/function_spaces.v#L1354" target="_blank">Source code</a></span></span></span>&nbsp;(<span id="F:628" class="id"><span name="F:628" class="id anchor tooltip">F<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/function_spaces.v#L1354" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.classical.classical_sets.html#set_system">set_system</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#bfbbfd3ddf74c4844a7bf5f539bbd9a3">{ptws</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#ArzelaAscoli.X">X</a></span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#bfbbfd3ddf74c4844a7bf5f539bbd9a3"> -&gt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#ArzelaAscoli.Y">Y</a></span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#bfbbfd3ddf74c4844a7bf5f539bbd9a3">}</a></span>)&nbsp;(<span id="f:629" class="id"><span name="f:629" class="id anchor tooltip">f<span class="tooltip-area"><a href="https://github.com/math-comp/analysis/tree/437426c32f4984d6861507cf676febffab0cf7d6/theories/topology_theory/function_spaces.v#L1354" target="_blank">Source code</a></span></span></span><span class="id"> :</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#bfbbfd3ddf74c4844a7bf5f539bbd9a3">{ptws</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#ArzelaAscoli.X">X</a></span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#bfbbfd3ddf74c4844a7bf5f539bbd9a3"> -&gt;</a></span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#ArzelaAscoli.Y">Y</a></span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#bfbbfd3ddf74c4844a7bf5f539bbd9a3">}</a></span>)<span class="id"> :</span><br>
@@ -1966,7 +1953,20 @@ Qed.</div></details>
 <span class="id"> by</span><span class="id"> move=&gt;</span><span class="id"> ?</span><span class="id"> ?;</span><span class="id"> exact:</span><span class="id"> </span><span class="id link"><a href="mathcomp.analysis.topology_theory.function_spaces.html#continuous_big">continuous_big</a></span>. Qed.</div></details>
 <br>
 <span class="vernacular">End big_continuous.</span></div><br>
-<span class="vernacular">Definition</span><span class="id"> </span><span id="eval" class="id"><span name="eval" class="id anchor tooltip">eval<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>Builders_12.open_of_nbhs :
+<span class="vernacular">Definition</span><span class="id"> </span><span id="eval" class="id"><span name="eval" class="id anchor tooltip">eval<span class="tooltip-area"><!-- html-validate-disable-block element-permitted-content --><p>locally_of :
+forall {d : filter_display} {T : topologicalType d} 
+  [A : set T] [P : set_system T -&gt; Prop],
+phantom Prop (P (globally A)) -&gt; Prop
+
+locally_of is not universe polymorphic
+Arguments locally_of {d}%_fdisp_scope {T} [A]%_classical_set_scope
+  [P]%_function_scope _
+locally_of is transparent
+Expands to: Constant
+            mathcomp.analysis.topology_theory.topology_structure.locally_of
+Declared in
+library mathcomp.analysis.topology_theory.topology_structure, line 460, characters 11-21
+Builders_12.open_of_nbhs :
 forall [d : filter_display] [T : Type],
 hasChoice.axioms_ T -&gt;
 Equality.mixin_of T -&gt; isFiltered.axioms_ d T T -&gt; set (set T)
